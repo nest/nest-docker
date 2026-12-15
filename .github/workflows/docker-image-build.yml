@@ -127,13 +127,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Build 3.11 rc1 Docker image
+      - name: Build 3.11 rc5 Docker image
         run: |
-          docker build ./src/3.11 --tag nest/nest-simulator:3.11_rc1
+          docker build ./src/3.11 --tag nest/nest-simulator:3.11_rc5
 
-      - name: Check NEST 3.11 rc1
+      - name: Check NEST 3.11 rc5
         run: |
-          docker run --rm nest/nest-simulator:3.11_rc1 python3 -c "import nest" | grep "Version:"
+          docker run --rm nest/nest-simulator:3.11_rc5 python3 -c "import nest" | grep "Version:"
 
       - name: Login to Docker Hub
         if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
@@ -142,7 +142,7 @@ jobs:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
 
-      - name: Push 3.11 rc1 to Docker Hub
+      - name: Push 3.11 rc5 to Docker Hub
         if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
         run: |
-          docker push nest/nest-simulator:3.11_rc1
+          docker push nest/nest-simulator:3.11_rc5

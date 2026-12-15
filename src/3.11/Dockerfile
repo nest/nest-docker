@@ -1,8 +1,11 @@
 FROM ubuntu:24.04
 LABEL maintainer="s.graber@fz-juelich.de"
 
-ARG NEST_VERSION=v3.11_rc1
+ARG NEST_VERSION=v3.11_rc5
+ARG NEST_SERVER_VERSION=3.0.0rc1
 ARG SRC_PATH=/tmp
+# All Python packages are pinned via constraints.txt (regenerate with update-constraints.sh)
+ARG PIP_CONSTRAINTS=/opt/constraints.txt
 
 ENV TERM=xterm
 ENV TZ=Europe/Berlin 
@@ -32,12 +35,14 @@ RUN git clone --branch ${NEST_VERSION} --depth 1 https://github.com/nest/nest-si
 # RUN chmod +x ${SRC_PATH}/nest-simulator/build_support/install_music.sh && \
 #    ${SRC_PATH}/nest-simulator/build_support/install_music.sh
 
+COPY constraints.txt ${PIP_CONSTRAINTS}
+
 # Set up Python virtual environment and install Python dependencies
 RUN python3 -m venv /${HOME}/.env && \
     . /${HOME}/.env/bin/activate && \
     echo "source /${HOME}/.env/bin/activate" >> /${HOME}/.bashrc && \
     cd nest-simulator && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -c ${PIP_CONSTRAINTS} -r requirements.txt
 
 
 # Build and install NEST
@@ -60,13 +65,13 @@ RUN . /${HOME}/.env/bin/activate && \
     make install && \
     cd ${HOME} && rm -rf ${SRC_PATH}/nest-build ${SRC_PATH}/nest-simulator
 
-# Upgrade and install additional Python tools in the venv
+# Install additional Python tools in the venv (versions come from constraints.txt)
 RUN . /${HOME}/.env/bin/activate && \
-    pip install --no-cache-dir --upgrade nestml nest-desktop pandas jupyterlab notebook && \
+    pip install --no-cache-dir -c ${PIP_CONSTRAINTS} nestml nest-desktop pandas jupyterlab notebook && \
     # NEST 3.11 no longer ships nest-server; install it from PyPI. --no-deps keeps pip
     # from pulling the nest-simulator wheel over the NEST built above.
-    pip install --no-cache-dir --no-deps nest-server==3.0.0rc1 && \
-    pip install --no-cache-dir "click>=8.5" "flask>=3.1" "flask-cors>=6.0" "gunicorn>=26.2" "restrictedpython>=8.5" && \
+    pip install --no-cache-dir --no-deps nest-server==${NEST_SERVER_VERSION} && \
+    pip install --no-cache-dir -c ${PIP_CONSTRAINTS} click flask flask-cors gunicorn restrictedpython && \
     find /${HOME}/.cache -type f -delete
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
