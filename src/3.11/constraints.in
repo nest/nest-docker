@@ -1,0 +1,21 @@
+# Top-level Python requirements for the NEST 3.11 image.
+# Regenerate constraints.txt with ./update-constraints.sh after changing this file
+# or NEST_VERSION in the Dockerfile.
+
+# NEST's own requirements (fetched from the nest-simulator tag by update-constraints.sh)
+-r nest-requirements/requirements.txt
+
+# NESTML: 9.0.1 is not fully compatible with NEST 3.11; bump to the next release before the final 3.11 image
+nestml==9.0.1
+
+nest-desktop
+pandas
+jupyterlab
+notebook
+
+# nest-server runtime deps (nest-server itself is installed with --no-deps)
+click>=8.5
+flask>=3.1
+flask-cors>=6.0
+gunicorn>=26.2
+restrictedpython>=8.5

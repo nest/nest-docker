@@ -129,4 +129,29 @@ jobs:
         run: |
           docker push nest/nest-simulator:3.10
 
+  build-3-11:
 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build 3.11 rc5 Docker image
+        run: |
+          docker build ./src/3.11 --tag nest/nest-simulator:3.11_rc5
+
+      - name: Check NEST 3.11 rc5
+        run: |
+          docker run --rm nest/nest-simulator:3.11_rc5 python3 -c "import nest" | grep "Version:"
+
+      - name: Login to Docker Hub
+        if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+
+      - name: Push 3.11 rc5 to Docker Hub
+        if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+        run: |
+          docker push nest/nest-simulator:3.11_rc5
